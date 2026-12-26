@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight } from '../components/Icons'
 import { LessonNavigation, PageHeading } from '../components/PageElements'
 import SubtopicHeader from '../components/SubtopicHeader'
 
-export default function PracticePage({ topic, navigate, progress, onComplete, onSkip, weekId = 'week-1', stageConfig, stagePaths, nextDestination, nextLabel = 'Продолжить к домашней работе', allowRetry = false }) {
+export default function PracticePage({ topic, navigate, progress, onComplete, onSkip, weekId = 'week-1', stageConfig, stagePaths, nextDestination, nextLabel = 'Продолжить к домашней работе', allowRetry = false, allowSolutionBeforeAnswer = false }) {
   const basePath = '/' + weekId + '/' + topic.id
   const nextPath = nextDestination || basePath + '/homework'
   const questions = useMemo(() => prepareQuestions(topic.practiceQuestions), [topic.id])
@@ -41,7 +41,7 @@ export default function PracticePage({ topic, navigate, progress, onComplete, on
         <PageHeading
           eyebrow={weekId === 'week-1' ? 'Урок ' + topic.lesson.number + ' · Подтема ' + topic.number + ' · Практика' : weekId.replace('week-', 'Week ') + ' · ' + (weekId === 'week-2' ? 'Topic ' : 'Подтема ') + topic.number + ' · Практика'}
           title="Теперь попробуйте сами"
-          subtitle="Решите задачу, проверьте ответ и только потом, если нужно, откройте подробное решение."
+          subtitle={allowSolutionBeforeAnswer ? 'Попробуйте решить сами. Если нужна помощь, пошаговое решение можно открыть в любой момент; затем всё равно введите и проверьте ответ.' : 'Решите задачу, проверьте ответ и только потом, если нужно, откройте подробное решение.'}
           meta={topic.titleRu}
         />
 
@@ -64,6 +64,7 @@ export default function PracticePage({ topic, navigate, progress, onComplete, on
           checked={isChecked}
           correct={isCorrect}
           onCheck={() => setChecked({ ...checked, [current.id]: true })}
+          allowSolutionBeforeAnswer={allowSolutionBeforeAnswer}
           solutionOpen={Boolean(solutions[current.id])}
           onToggleSolution={() => setSolutions({ ...solutions, [current.id]: !solutions[current.id] })}
         />

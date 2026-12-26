@@ -36,6 +36,16 @@ export default function CoursePage({ navigate }) {
           <span className="week-entry-copy"><small>Две прогрессии · 6 подтем</small><strong>Week 3</strong><em>Arithmetic and Geometric Progressions</em></span>
           <span className="week-entry-arrow"><ArrowRight size={24} /></span>
         </button>
+        <button className="week-entry-button" onClick={() => navigate('/week-4')}>
+          <span className="week-entry-number">04</span>
+          <span className="week-entry-copy"><small>3 темы · 9 подтем · домашняя работа</small><strong>Week 4</strong><em>Квадратные уравнения, парабола и неравенства</em></span>
+          <span className="week-entry-arrow"><ArrowRight size={24} /></span>
+        </button>
+        <button className="week-entry-button" onClick={() => navigate('/week-5')}>
+          <span className="week-entry-number">05</span>
+          <span className="week-entry-copy"><small>От базы до смешанных задач · 8 подтем</small><strong>Week 5</strong><em>Пределы и непрерывность</em></span>
+          <span className="week-entry-arrow"><ArrowRight size={24} /></span>
+        </button>
         </div>
       </section>
 

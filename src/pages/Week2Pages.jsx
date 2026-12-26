@@ -23,16 +23,16 @@ export function Week2OverviewPage({ navigate, progress, progressPercent, courseW
       <div className="overview-progress-card">
         <div><span className="overview-kicker">Доступные темы · Ваш прогресс</span><strong>{progressPercent}%</strong></div>
         <ProgressBar value={progressPercent} />
-        <button onClick={() => navigate(firstTopicPath)}>Открыть Topic 1 <ArrowRight size={18} /></button>
+        <button onClick={() => navigate(firstTopicPath)}>{courseWeek.number>=4?'Открыть тему '+courseWeek.lessons[0].number:'Открыть Topic 1'} <ArrowRight size={18} /></button>
       </div>
       <section className="lesson-list">
         {courseWeek.lessons.map((item) => <article className="lesson-card" key={item.id}>
           <div className="lesson-card-top">
-            <span className="lesson-card-number">0{item.number}</span>
+            <span className="lesson-card-number">{String(item.number).padStart(2,'0')}</span>
             <div className="lesson-card-title"><span>Topic {item.number} · {courseWeek.subtopicStages ? item.title + ' · ' : ''}{item.subtopics.length} мини-темы</span><h2><button className="lesson-title-button" onClick={() => navigate('/' + courseWeek.id + '/' + item.id)}>{item.titleRu}</button></h2><p>{item.description}</p></div>
             <span className="week2-status">{item.available ? 'Доступно' : 'Структура'}</span>
           </div>
-          <div className="week2-card-footer"><span>{item.available ? 'Lecture → Examples → Practice → Mini Test' : 'Подробные уроки будут добавлены позже'}</span><button className="secondary-button" onClick={() => navigate('/' + courseWeek.id + '/' + item.id)}>Открыть тему <ArrowRight size={16} /></button></div>
+          <div className="week2-card-footer"><span>{item.available ? courseWeek.flowLabel || 'Lecture → Examples → Practice → Mini Test' : 'Подробные уроки будут добавлены позже'}</span><button className="secondary-button" onClick={() => navigate('/' + courseWeek.id + '/' + item.id)}>Открыть тему <ArrowRight size={16} /></button></div>
         </article>)}
       </section>
       <Footer staticMode />
@@ -67,8 +67,8 @@ export function Week2TopicPage({ item, navigate, progress, courseWeek = week2 })
       {item.available ? <>
         <section className="content-section"><SectionTitle title="Как проходить тему" />
           <div className="theory-grid">
-            <TheoryCard item={{ title: perSubtopic ? 'Одна подтема — полный учебный цикл' : 'Сначала три лекции', text: perSubtopic ? 'В каждой подтеме отдельно: Lecture, Worked Examples, Practice и Mini Test. После теста переходите к следующей подтеме. Домашних заданий здесь нет.' : 'Каждая мини-тема разобрана отдельно: правила, решения с объяснением каждого шага и типичные ошибки. Примеры лекции помогают понять метод.' }} />
-            <TheoryCard item={{ title: 'Потом самостоятельное применение', text: perSubtopic ? 'Сначала попробуйте задания Examples, затем сравните пошаговые решения. Practice проверяет ответ без автоматического раскрытия решения. В Mini Test разбор доступен только после завершения. Условия можно перевести на казахский.' : 'В Examples сначала идут все ' + item.examples.length + ' новых заданий и только затем их решения. В Practice — ещё ' + item.practiceQuestions.length + ' задач с проверкой и скрытыми решениями. Mini Test проверяет всю тему.' }} />
+            <TheoryCard item={{ title: perSubtopic ? 'Одна подтема — полный учебный цикл' : 'Сначала три лекции', text: courseWeek.workflowIntro || (perSubtopic ? 'В каждой подтеме отдельно: Lecture, Worked Examples, Practice и Mini Test. После теста переходите к следующей подтеме. Домашних заданий здесь нет.' : 'Каждая мини-тема разобрана отдельно: правила, решения с объяснением каждого шага и типичные ошибки. Примеры лекции помогают понять метод.') }} />
+            <TheoryCard item={{ title: 'Потом самостоятельное применение', text: courseWeek.workflowPractice || (perSubtopic ? 'Сначала попробуйте задания Examples, затем сравните пошаговые решения. Practice проверяет ответ без автоматического раскрытия решения. В Mini Test разбор доступен только после завершения. Условия можно перевести на казахский.' : 'В Examples сначала идут все ' + item.examples.length + ' новых заданий и только затем их решения. В Practice — ещё ' + item.practiceQuestions.length + ' задач с проверкой и скрытыми решениями. Mini Test проверяет всю тему.') }} />
           </div>
         </section>
         {!perSubtopic && <section className="final-test-card"><div className="final-test-icon"><Flag size={24} /></div><div><span>Topic {item.number} · Проверка</span><h2>Mini Test</h2><p>{item.testDescription || '8 заданий: уравнения, скобки, дроби, системы, количество решений и текстовая задача.'}</p></div><button onClick={() => navigate(root + '/mini-test')}>Открыть тест <ArrowRight size={17} /></button></section>}

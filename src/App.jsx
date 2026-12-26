@@ -18,6 +18,8 @@ import MiniTestPage from './pages/MiniTestPage'
 import { requireSiteSession } from './security/course-session'
 import { week3, allWeek3Subtopics, findWeek3Subtopic, week3ProgressKeys, getWeek3StagePaths } from './data/week3'
 import SubtopicHeader from './components/SubtopicHeader'
+import { week4,allWeek4Subtopics,findWeek4Subtopic,week4ProgressKeys,getWeek4StagePaths } from './data/week4'
+import { week5,allWeek5Subtopics,findWeek5Subtopic,week5ProgressKeys,getWeek5StagePaths } from './data/week5'
 
 const STORAGE_KEY = 'csca-week1-progress-v1'
 const emptyProgress = { completed: {}, skipped: {}, scores: {}, finalResult: null, finalSkipped: false }
@@ -55,11 +57,20 @@ const loadWeek3Progress = () => {
   }
 }
 
+const loadHomeworkWeekProgress = (weekId = 'week-4') => {
+  try {
+    const saved=JSON.parse(localStorage.getItem('csca-'+weekId.replace('week-','week')+'-progress-v1'))
+    return {completed:saved?.completed||{},skipped:{},scores:saved?.scores||{}}
+  } catch {return {completed:{},skipped:{},scores:{}}}
+}
+
 export default function App() {
   const [path, setPath] = useState(window.location.pathname)
   const [progress, setProgress] = useState(loadProgress)
   const [week2Progress, setWeek2Progress] = useState(loadWeek2Progress)
   const [week3Progress, setWeek3Progress] = useState(loadWeek3Progress)
+  const [week4Progress,setWeek4Progress] = useState(loadHomeworkWeekProgress)
+  const [week5Progress,setWeek5Progress] = useState(()=>loadHomeworkWeekProgress('week-5'))
 
   useEffect(() => {
     const onPopState = async () => { if (await requireSiteSession()) setPath(window.location.pathname) }
@@ -78,6 +89,9 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('csca-week3-progress-v1', JSON.stringify(week3Progress))
   }, [week3Progress])
+
+  useEffect(()=>{localStorage.setItem('csca-week4-progress-v1',JSON.stringify(week4Progress))},[week4Progress])
+  useEffect(()=>{localStorage.setItem('csca-week5-progress-v1',JSON.stringify(week5Progress))},[week5Progress])
 
   const navigate = async (nextPath) => {
     if (!await requireSiteSession()) return
@@ -133,6 +147,37 @@ export default function App() {
   if (path === '/week-1/whiteboard') return <WhiteboardPage navigate={navigate} />
   if (path === '/week-1/final-test') return <FinalTestPage navigate={navigate} onFinish={saveFinal} onSkip={skipFinal} />
   if (path === '/week-1/final-result') return <FinalResultPage navigate={navigate} result={progress.finalResult} />
+
+  const homeworkWeek = [week4,week5].find((week)=>path==='/'+week.id||path.startsWith('/'+week.id+'/'))
+  if(homeworkWeek){
+    const isWeek5=homeworkWeek.number===5
+    const activeProgress=isWeek5?week5Progress:week4Progress
+    const setActiveProgress=isWeek5?setWeek5Progress:setWeek4Progress
+    const subtopics=isWeek5?allWeek5Subtopics:allWeek4Subtopics
+    const findMini=isWeek5?findWeek5Subtopic:findWeek4Subtopic
+    const progressKeys=isWeek5?week5ProgressKeys:week4ProgressKeys
+    const stagePaths=isWeek5?getWeek5StagePaths:getWeek4StagePaths
+    const root='/'+homeworkWeek.id
+    const complete=(id,stage)=>setActiveProgress((current)=>({...current,completed:{...current.completed,[id+':'+stage]:true}}))
+    const match=path.match(/^\/week-[45]\/([^/]+)\/(lecture|examples|practice|homework|result)$/)
+    const mini=match?findMini(match[1]):null
+    const stage=match?.[2]
+    const selectedTopic=homeworkWeek.lessons.find((item)=>path===root+'/'+item.id)
+    const percent=Math.round(progressKeys.filter((key)=>activeProgress.completed[key]).length/progressKeys.length*100)
+    let content
+    if(selectedTopic){
+      content=<Week2TopicPage item={selectedTopic} courseWeek={homeworkWeek} navigate={navigate} progress={activeProgress}/>
+    }else if(mini){
+      const paths=stagePaths(mini)
+      const nextMini=subtopics[subtopics.findIndex((item)=>item.id===mini.id)+1]
+      if(stage==='lecture')content=<Week2LecturePage key={mini.id} mini={mini} courseWeek={homeworkWeek} navigate={navigate} progress={activeProgress} onComplete={complete}/>
+      else if(stage==='examples')content=<Week2ExamplesPage key={mini.id} topic={mini} courseWeek={homeworkWeek} navigate={navigate} progress={activeProgress} onComplete={complete}/>
+      else if(stage==='practice')content=<PracticePage key={mini.id+'-practice'} topic={mini} weekId={homeworkWeek.id} stageConfig={homeworkWeek.stages} stagePaths={paths} navigate={navigate} progress={activeProgress} onComplete={complete} nextDestination={paths.homework} nextLabel="Перейти к домашней работе" allowRetry allowSolutionBeforeAnswer={isWeek5}/>
+      else if(stage==='homework')content=<HomeworkPage key={mini.id+'-homework'} topic={mini} weekId={homeworkWeek.id} stageConfig={[...homeworkWeek.stages,['result','Результат']]} stagePaths={paths} navigate={navigate} progress={activeProgress} onFinish={(id,result)=>setActiveProgress((current)=>({...current,completed:{...current.completed,[id+':homework']:true},scores:{...current.scores,[id]:result}}))}/>
+      else content=<HomeworkResultPage key={mini.id+'-result'} topic={mini} weekId={homeworkWeek.id} stageConfig={[...homeworkWeek.stages,['result','Результат']]} stagePaths={paths} navigate={navigate} progress={activeProgress} nextDestination={nextMini?root+'/'+nextMini.id+'/lecture':root} nextLabel={nextMini?'Следующая подтема · '+nextMini.number:'Завершить Week '+homeworkWeek.number} reviewAll/>
+    }else content=<Week2OverviewPage courseWeek={homeworkWeek} navigate={navigate} progress={activeProgress} progressPercent={percent}/>
+    return <LearningLayout navigate={navigate} currentPath={path} progress={activeProgress} progressPercent={percent} week={homeworkWeek}>{content}</LearningLayout>
+  }
 
   if (path === '/week-3' || path.startsWith('/week-3/')) {
     const completeWeek3 = (id, stage) => setWeek3Progress((current) => ({ ...current, completed: { ...current.completed, [id + ':' + stage]: true } }))

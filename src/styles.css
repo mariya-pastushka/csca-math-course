@@ -3785,12 +3785,19 @@ a {
 
 .week-selector {
   display: flex;
+  flex-wrap: wrap;
   gap: 7px;
   margin: 0 20px 14px;
 }
 
+.limit-explorer { grid-column: 1 / -1; }
+.limit-explorer-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.limit-explorer-controls button { min-height: 44px; }
+.limit-explorer-controls button[aria-pressed="true"] { background: #e5ecd8; border-color: #718d3e; }
+.limit-explorer > .secondary-button { margin-top: 14px; }
+
 .week-selector button {
-  flex: 1;
+  flex: 1 1 70px;
   min-height: 36px;
   border: 1px solid rgba(216, 243, 117, 0.15);
   border-radius: 8px;

@@ -90,13 +90,13 @@ export function WorkedExample({ item, index }) {
         <MathFormula>{item.problem}</MathFormula>
         {item.visual && <MathVisual visual={item.visual} />}
       </div>
-      <SolutionSteps steps={item.steps} answer={item.answer} />
+      <SolutionSteps steps={item.steps} answer={item.answerFormula || item.answer} />
       {item.solutionVisual && <MathVisual visual={item.solutionVisual} />}
     </article>
   )
 }
 
-export function SolutionReveal({ solution, explanation, open, onToggle }) {
+export function SolutionReveal({ solution, explanation, open, onToggle, visual }) {
   return (
     <div className={'solution-reveal ' + (open ? 'is-open' : '')}>
       <button onClick={onToggle}>
@@ -107,6 +107,7 @@ export function SolutionReveal({ solution, explanation, open, onToggle }) {
         <div>
           <h4>Решение</h4>
           <SolutionSteps steps={solution} explanation={explanation} />
+          {visual && <MathVisual visual={visual} />}
         </div>
       </div>
     </div>

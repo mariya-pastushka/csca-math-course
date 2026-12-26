@@ -20,6 +20,7 @@ export default function QuestionCard({
   serious = false,
   hideFeedback = false,
   showSkill = true,
+  allowSolutionBeforeAnswer = false,
 }) {
   return (
     <article className={'question-card ' + (serious ? 'question-serious ' : '') + (checked ? (correct ? 'is-correct' : 'is-incorrect') : '')}>
@@ -30,6 +31,7 @@ export default function QuestionCard({
       <TaskPrompt text={question.question} resetKey={question.id} {...{ translationRu: question.translationRu, translationKk: question.translationKk, options: question.options, optionTranslationsRu: question.optionTranslationsRu, optionTranslationsKk: question.optionTranslationsKk }} />
       {question.formula && <MathFormula className="question-formula">{question.formula}</MathFormula>}
       {question.visual && <MathVisual visual={question.visual} />}
+      {question.answerHint && <p className="math-input-help">{question.answerHint}</p>}
 
       {question.type === 'choice' || question.type === 'multi-choice' ? (
         <div className="answer-options">
@@ -49,7 +51,7 @@ export default function QuestionCard({
                 disabled={checked}
               />
               <span className="option-letter">{String.fromCharCode(65 + index)}</span>
-              {question.optionVisuals?.[option] ? <div style={{minWidth:0}}><span>{option}</span><MathVisual visual={question.optionVisuals[option]} /></div> : <span>{option}</span>}
+              {question.optionVisuals?.[option] ? <div style={{minWidth:0}}><span>{option}</span><MathVisual visual={question.optionVisuals[option]} /></div> : question.optionFormulas?.[option] ? <MathFormula inline>{question.optionFormulas[option]}</MathFormula> : <span>{option}</span>}
             </label>
           ))}
         </div>
@@ -80,12 +82,13 @@ export default function QuestionCard({
         </button>
       )}
 
-      {!hideFeedback && checked && (
+      {!hideFeedback && (checked || allowSolutionBeforeAnswer) && (
         <SolutionReveal
           solution={question.solution}
           explanation={question.explanation}
           open={solutionOpen}
           onToggle={onToggleSolution}
+          visual={question.solutionVisual}
         />
       )}
     </article>

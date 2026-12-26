@@ -5,8 +5,13 @@ export const parseFiniteSet = (value) => {
   const body = text.replace(/^\{/, '').replace(/\}$/, '').trim()
   if (!body) return null
   const parts = body.split(/[;,]/).map((part) => part.trim())
-  if (parts.some((part) => !/^[+-]?\d+(?:\.\d+)?$/.test(part))) return null
-  return [...new Set(parts.map(Number))].sort((a, b) => a - b)
+  const numbers = parts.map((part) => {
+    const fraction = part.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/)
+    if (fraction) return Number(fraction[2]) !== 0 ? Number(fraction[1])/Number(fraction[2]) : NaN
+    return /^[+-]?\d+(?:\.\d+)?$/.test(part) ? Number(part) : NaN
+  })
+  if (numbers.some((number)=>!Number.isFinite(number))) return null
+  return [...new Set(numbers)].sort((a,b)=>a-b)
 }
 
 export const containsPoint = (segment, x) => Number.isFinite(x)
@@ -63,9 +68,10 @@ export const parseIntervals = (value) => {
   if (typeof value !== 'string') return null
   const text = value.replace(/\s/g, '').replace(/[−–—]/g, '-')
   if (text === '∅' || text === '{}') return []
-  const singleton = text.match(/^\{([+-]?\d+(?:[.,]\d+)?)\}$/)
+  const singleton = text.match(/^\{([+-]?\d+(?:[.,]\d+|\/[+-]?\d+)?)\}$/)
   if (singleton) {
     const point = endpoint(singleton[1])
+    if (!Number.isFinite(point)) return null
     return [{ start: point, end: point, leftClosed: true, rightClosed: true }]
   }
   const segments = []

@@ -14,7 +14,7 @@ export default function SubtopicHeader({ topic, stage, navigate, progress, onSki
       <div className="breadcrumbs">
         <button onClick={() => navigate('/' + weekId)}>{weekId.replace('week-', 'Week ')}</button>
         <span>/</span>
-        {weekId === 'week-3' ? <button onClick={() => navigate('/' + weekId + '/' + topic.lesson.id)}>Тема {topic.lesson.number} · Все подтемы</button> : <span>{weekId === 'week-1' ? 'Урок' : 'Тема'} {topic.lesson.number}</span>}
+        {['week-3','week-4','week-5'].includes(weekId) ? <button onClick={() => navigate('/' + weekId + '/' + topic.lesson.id)}>Тема {topic.lesson.number} · Все подтемы</button> : <span>{weekId === 'week-1' ? 'Урок' : 'Тема'} {topic.lesson.number}</span>}
         <span>/</span>
         <strong>{topic.titleRu}</strong>
       </div>

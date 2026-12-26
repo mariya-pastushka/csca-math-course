@@ -4,6 +4,7 @@ import { accessFailure } from './access-errors.js'
 
 const publicAssets = new Set(['/auth/site.css','/auth/access.js'])
 export const isAccessApi = (path) => path === '/api/access' || path === '/api/access/'
+export const isServerOnlyPath = (path) => /^\/(?:\.env|\.git|\.vercel|server(?:\/|$)|scripts(?:\/|$)|api(?:\/|$)|@fs(?:\/|$)|middleware\.js|vite\.config\.js|package(?:-lock)?\.json)/i.test(path)
 
 export async function protectRequest(request) {
   const path = new URL(request.url).pathname
@@ -11,7 +12,7 @@ export async function protectRequest(request) {
   if (path === '/login' || path === '/login/') return htmlResponse('user-login')
   if (path === '/admin/login' || path === '/admin/login/') return htmlResponse('admin-login')
   // These are server/source files, never public resources, even after a user logs in.
-  if (/^\/(?:\.env|\.git|\.vercel|server(?:\/|$)|scripts(?:\/|$)|api(?:\/|$)|@fs(?:\/|$)|middleware\.js|vite\.config\.js|package(?:-lock)?\.json)/i.test(path)) return new Response('Not found',{status:404})
+  if (isServerOnlyPath(path)) return new Response('Not found',{status:404})
   try {
     if (path === '/admin' || path.startsWith('/admin/')) {
       if (!await validSession(request,'admin')) return accessRedirect(request,'/admin/login')
